@@ -1,0 +1,13 @@
+Input:../samples/changeLighting.wmv
+Input full path:/home/ubuntu/OpenFace/samples/changeLighting.wmv
+Camera parameters:500,500,320,240
+Output HOG:changeLighting.hog
+Output video:changeLighting.avi
+Output aligned directory:changeLighting_aligned
+Output csv:changeLighting.csv
+Gaze: 1
+AUs: 1
+Landmarks 2D: 1
+Landmarks 3D: 1
+Pose: 1
+Shape parameters: 1

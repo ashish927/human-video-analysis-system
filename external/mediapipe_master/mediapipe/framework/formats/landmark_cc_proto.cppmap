@@ -1,0 +1,8 @@
+module "//mediapipe/framework/formats:landmark_cc_proto" {
+  export *
+  textual header "../../../../../../bazel-out/darwin-opt/bin/mediapipe/framework/formats/landmark.pb.h"
+  use "@com_google_protobuf//:protobuf"
+  use "crosstool"
+}
+extern module "@com_google_protobuf//:protobuf" "../../../../../../bazel-out/darwin-opt/bin/external/com_google_protobuf/protobuf.cppmap"
+extern module "crosstool" "../../../../../../external/local_config_cc/module.modulemap"

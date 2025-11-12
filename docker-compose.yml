@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  rabbit-mq:
+    image: rabbitmq:latest
+    container_name: rabbit-mq
+    restart: always
+    ports:
+      - "5673:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis
+    command: >
+      sh -c "if [ -n \"$$REDIS_PASSWORD\" ]; then
+        redis-server --save \"\" --appendonly no --requirepass \"$$REDIS_PASSWORD\";
+      else
+        redis-server --save \"\" --appendonly no;
+      fi"
+    restart: always
+    ports:
+      - '6379:6379'
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+
+  web:
+    build: .
+    container_name: web
+    command: 
+      - /bin/bash
+      - -c
+      - |
+        gunicorn --workers 3 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 src.main:app
+    restart: always
+    depends_on:
+      - rabbit-mq
+      - redis
+    volumes:
+      - ./source:/app/source
+      - ./destination:/app/destination
+      - ./logs:/app/logs
+      - ./dramatiq.log:/app/dramatiq.log
+      - ./jobs.sqlite:/app/jobs.sqlite
+    ports:
+      - 8000:8000
+
+  worker:
+    build: .
+    container_name: worker
+    command: dramatiq src.tasks --log-file dramatiq.log --queues pre-process-q process-q post-process-q --worker-shutdown-timeout 18000000
+    restart: always
+    depends_on:
+      - rabbit-mq
+    volumes:
+      - ./source:/app/source
+      - ./destination:/app/destination
+      - ./logs:/app/logs
+      - ./dramatiq.log:/app/dramatiq.log
+      - ./jobs.sqlite:/app/jobs.sqlite
+    links:
+      - rabbit-mq
+
+
+
+  
+
